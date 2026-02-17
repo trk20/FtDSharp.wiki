@@ -163,6 +163,9 @@ missile.EngineLight.Color = new Color(1f, 0.5f, 0f);
 missile.EngineLight.Enabled = true;
 ```
 
+Example In-Game:
+<img width="706" height="283" alt="image" src="https://github.com/user-attachments/assets/f0329e4c-ce38-4380-ac92-2b438bc7cbd1" />
+
 ## Missile Controllers
 
 Missile controllers are also accessible as `IMissileController` via `Weapons.MissileControllers`
