@@ -1,5 +1,3 @@
-# Weapons & Turrets
-
 ## Overview
 
 FtDSharp provides typed access to weapon systems. All weapons implement `IWeapon` and are accessible via the `Weapons` static class. Turrets (`ITurret`) automatically coordinate weapons mounted on them.
