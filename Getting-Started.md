@@ -4,7 +4,7 @@
 
 1. Download the latest release from the [Releases](../../releases) page
 2. Extract the zip into your `From The Depths/Mods/` folder (so that `plugin.json` is at `Mods/FtDSharp/plugin.json`)
-3. Launch the game — the mod loads automatically
+3. Launch the game - the mod loads automatically
 
 ## Your First Script
 
@@ -41,9 +41,9 @@ You can either write your script directly in the in-game editor (not recommended
 
 For security, the following are blocked:
 
-- `System.IO` — file system access
-- `System.Reflection` — reflection
-- `System.Net`, `System.Net.*` - network access
+- `System.IO`: file system access
+- `System.Reflection`: reflection
+- `System.Net`, `System.Net.*`: network access
 
 ## Script Lifecycle
 
