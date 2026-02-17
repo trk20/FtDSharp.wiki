@@ -111,3 +111,11 @@ IBlock (UniqueId, Position, CustomName, Parent, IsOnRoot, Health, SubobjectDepth
 │   └── ISimpleWeapon
 └── 200+ auto-generated block interfaces (IAIMainframe, ISoundEmitter, ...)
 ```
+
+## Next Steps
+
+- [Weapons & Turrets](Weapons-&-Turrets): weapon control, tracking, typed weapon interfaces
+- [Missiles & Guidance](Missiles): missile guidance, parts, visual effects
+- [AI & Targeting](AI,-Targeting,-&-Friendlies): mainframes, targets, aimpoints
+- [Drawing](Drawing): 3D debug visualization
+- [Helpers](Helpers): PIDs, WeaponController
