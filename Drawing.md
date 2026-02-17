@@ -163,7 +163,7 @@ foreach (var warning in Warnings.IncomingProjectiles)
 }
 ```
 
-## Example: Full Debug HUD
+## Example: Full Debug Display
 
 ```csharp
 using FtDSharp;
