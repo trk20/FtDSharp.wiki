@@ -2,9 +2,11 @@
 
 ## Installation
 
-1. Download the latest release from the [Releases](../../releases) page
-2. Extract the zip into your `From The Depths/Mods/` folder (so that `plugin.json` is at `Mods/FtDSharp/plugin.json`)
+1. Download `FtDSharp.zip` AND `MirrorPrePatch.zip`
+2. Extract BOTH zips into your `From The Depths/Mods/` folder (so that `plugin.json` files are at `Mods/FtDSharp../plugin.json` and `Mods/MirrorPrePatch/plugin.json`)
 3. Launch the game - the mod loads automatically
+
+#### Note: MirrorPrePatch is a fix for FtD attempting to load random assemblies like they're UI elements - you won't need to update it when you update the main mod.
 
 ## Your First Script
 
