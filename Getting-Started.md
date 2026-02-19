@@ -2,7 +2,7 @@
 
 ## Installation
 
-1. Download `FtDSharp.zip`
+1. Download `FtDSharp.zip` from the [latest release](https://github.com/trk20/FtDSharp/releases/latest)
 2. Extract the zip into your `From The Depths/Mods/` folder (so that `plugin.json` is at `Mods/FtDSharp/plugin.json`)
 3. Launch the game - the mod loads automatically
 
