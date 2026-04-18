@@ -307,7 +307,7 @@ using static FtDSharp.Drawing;
 
 public class WeaponControl : IFtDSharp
 {
-    public void Update(float deltaTime)
+    public void Update()
     {
         var target = AI.HighestPriorityMainframe?.PrimaryTarget;
         if (target == null) return;
