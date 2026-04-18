@@ -56,11 +56,11 @@ For more control, use the constructor directly:
 ```csharp
 var pid = new PID(kP: 0.1f, kI: 0.02f, kD: 0.5f, outputMin: -1f, outputMax: 1f, integralLimit: 2f);
 
-public void Update(float deltaTime)
+public void Update()
 {
     float current = Game.MainConstruct.Position.y;
     float target = 200f;
-    float output = pid.Update(current, target, deltaTime);
+    float output = pid.Update(current, target, Game.GameDeltaTime);
     Game.MainConstruct.Propulsion.Hover = output;
 }
 ```
@@ -114,6 +114,7 @@ float output = pid.UpdateWithError(error, deltaTime);
 
 ```csharp
 using FtDSharp;
+using static FtDSharp.Game;
 using static FtDSharp.Logging;
 
 public class Stabilizer : IFtDSharp
@@ -135,11 +136,11 @@ public class Stabilizer : IFtDSharp
         v => Game.MainConstruct.Propulsion.Roll = v
     );
 
-    public void Update(float deltaTime)
+    public void Update()
     {
-        altitude.Update(deltaTime);
-        pitch.Update(deltaTime);
-        roll.Update(deltaTime);
+        altitude.Update(GameDeltaTime);
+        pitch.Update(GameDeltaTime);
+        roll.Update(GameDeltaTime);
 
         Log($"Alt: {Game.MainConstruct.Position.y:F1}m (error: {altitude.LastError:F1})");
     }
@@ -174,7 +175,7 @@ public class CustomGroups : IFtDSharp
         );
     }
 
-    public void Update(float deltaTime)
+    public void Update()
     {
         var target = AI.HighestPriorityMainframe?.PrimaryTarget;
         if (target == null) return;
