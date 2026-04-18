@@ -220,7 +220,7 @@ using static FtDSharp.Drawing;
 
 public class MultiAI : IFtDSharp
 {
-    public void Update(float deltaTime)
+    public void Update()
     {
         ClearLogs();
 
