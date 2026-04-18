@@ -172,7 +172,7 @@ using static FtDSharp.Drawing;
 
 public class DebugHUD : IFtDSharp
 {
-    public void Update(float deltaTime)
+    public void Update()
     {
         var pos = Game.MainConstruct.Position;
         var rot = Game.MainConstruct.Rotation;
