@@ -23,7 +23,7 @@ public class MyScript : IFtDSharp // < implements the FtDSharp interface
         Log($"I am {MainConstruct.Name} at {MainConstruct.Position}");
     }
 
-    public void Update(float deltaTime) // called every game tick (~40 Hz at 1x speed)
+    public void Update() // called every game tick (~40 Hz at 1x speed)
     {
         // Your logic here
     }
@@ -51,7 +51,7 @@ For security, the following are blocked:
 2. FtDSharp compiles it via Roslyn, and if successful:
    - Creates an instance of your class
    - The constructor runs once
-   - `Update(float deltaTime)` runs every tick
+   - `Update()` runs every tick
 3. If the source code changes, the script is recompiled when you next save/execute, and the constructor runs again
 4. Compile errors show in the block's log with line numbers
 
@@ -77,14 +77,14 @@ FtDSharp exposes game data through static classes. Use `using static` for conven
 
 ```csharp
 using static FtDSharp.Logging;  // Log(), LogWarning(), LogError(), ClearLogs()
-using static FtDSharp.Game;     // MainConstruct, Time, TicksSinceStart
+using static FtDSharp.Game;     // MainConstruct, time related properties
 using static FtDSharp.AI;       // Mainframes, HighestPriorityMainframe
 using static FtDSharp.Drawing;  // Arrow(), Line(), Sphere(), Cross(), etc.
 ```
 
 | Static Class | Purpose                                                                                                                  |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `Game`       | `MainConstruct`, `Time`, `TicksSinceStart`                                                                               |
+| `Game`       | `MainConstruct`, `TicksSinceStart`, `GameDeltaTime`, `RealDeltaTime`, `GameTime`, `RealTime`                             |
 | `AI`         | `Mainframes`, `HighestPriorityMainframe`                                                                                 |
 | `Weapons`    | `All`, `Turrets`, `APS`, `CRAM`, `Lasers`, `Plasma`, `ParticleCannons`, `Flamers`, `SimpleWeapons`, `MissileControllers` |
 | `Guidance`   | `Missiles` — active script-controllable missiles in flight                                                               |
