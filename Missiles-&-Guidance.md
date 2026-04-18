@@ -18,7 +18,7 @@ Note: only missiles from launchers with Lua/script transceivers appear in `Guida
 ## Basic Guidance
 
 ```csharp
-public void Update(float deltaTime)
+public void Update()
 {
     var target = AI.HighestPriorityMainframe?.PrimaryTarget;
 
@@ -187,7 +187,7 @@ using static FtDSharp.Drawing;
 
 public class GuidanceDemo : IFtDSharp
 {
-    public void Update(float deltaTime)
+    public void Update()
     {
         var target = AI.HighestPriorityMainframe?.PrimaryTarget;
         foreach (var controller in Weapons.MissileControllers) controller.Fire();
