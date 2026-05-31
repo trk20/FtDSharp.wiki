@@ -11,9 +11,7 @@ The `PID` class implements a PID (Proportional-Integral-Derivative) controller f
 The simplest way to use a PID: bind an input and output, then call `Update()`:
 
 ```csharp
-using FtDSharp;
-
-public class AltitudeHold : IFtDSharp
+public class AltitudeHold
 {
     private readonly PID _pid = PID.Bind(
         input: () => Game.MainConstruct.Position.y,
@@ -22,7 +20,8 @@ public class AltitudeHold : IFtDSharp
         kP: 0.1f, kI: 0.02f, kD: 0.5f
     );
 
-    public void Update(float deltaTime) => _pid.Update(deltaTime);
+    [OnPhysicsTick]
+    public void Update() => _pid.Update(Game.GameDeltaTime);
 }
 ```
 
@@ -54,14 +53,18 @@ PID.Bind(Func<float> input, Func<float> setpoint, ...);
 For more control, use the constructor directly:
 
 ```csharp
-var pid = new PID(kP: 0.1f, kI: 0.02f, kD: 0.5f, outputMin: -1f, outputMax: 1f, integralLimit: 2f);
-
-public void Update()
+public class ManualPidExample
 {
-    float current = Game.MainConstruct.Position.y;
-    float target = 200f;
-    float output = pid.Update(current, target, Game.GameDeltaTime);
-    Game.MainConstruct.Propulsion.Hover = output;
+    private readonly PID pid = new(kP: 0.1f, kI: 0.02f, kD: 0.5f, outputMin: -1f, outputMax: 1f, integralLimit: 2f);
+
+    [OnPhysicsTick]
+    public void Update()
+    {
+        float current = Game.MainConstruct.Position.y;
+        float target = 200f;
+        float output = pid.Update(current, target, Game.GameDeltaTime);
+        Game.MainConstruct.Propulsion.Hover = output;
+    }
 }
 ```
 
@@ -113,11 +116,7 @@ float output = pid.UpdateWithError(error, deltaTime);
 ### Example: Multi-Axis Stabilization
 
 ```csharp
-using FtDSharp;
-using static FtDSharp.Game;
-using static FtDSharp.Logging;
-
-public class Stabilizer : IFtDSharp
+public class Stabilizer
 {
     private readonly PID altitude = PID.Bind(
         () => Game.MainConstruct.Position.y,
@@ -136,11 +135,12 @@ public class Stabilizer : IFtDSharp
         v => Game.MainConstruct.Propulsion.Roll = v
     );
 
+    [OnPhysicsTick]
     public void Update()
     {
-        altitude.Update(GameDeltaTime);
-        pitch.Update(GameDeltaTime);
-        roll.Update(GameDeltaTime);
+        altitude.Update(Game.GameDeltaTime);
+        pitch.Update(Game.GameDeltaTime);
+        roll.Update(Game.GameDeltaTime);
 
         Log($"Alt: {Game.MainConstruct.Position.y:F1}m (error: {altitude.LastError:F1})");
     }
@@ -156,28 +156,23 @@ The `WeaponController` coordinates multiple weapons and turrets as a group. Use 
 ### Creating a WeaponController
 
 ```csharp
-using System.Linq;
-using FtDSharp;
-
-public class CustomGroups : IFtDSharp
+public class CustomGroups
 {
     private readonly WeaponController portWeapons;
     private readonly WeaponController starboardWeapons;
 
     public CustomGroups()
     {
-        // Group weapons by position
-        portWeapons = new WeaponController(
-            Weapons.All.Where(w => w.LocalPosition.x < 0)
-        );
-        starboardWeapons = new WeaponController(
-            Weapons.All.Where(w => w.LocalPosition.x > 0)
-        );
+        portWeapons = Weapons.CreateController(
+            Weapons.All.Where(w => w.LocalPosition.x < 0));
+        starboardWeapons = Weapons.CreateController(
+            Weapons.All.Where(w => w.LocalPosition.x > 0));
     }
 
+    [OnPhysicsTick]
     public void Update()
     {
-        var target = AI.HighestPriorityMainframe?.PrimaryTarget;
+        var target = AI.HighestPriorityMainframe.PrimaryTarget;
         if (target == null) return;
 
         portWeapons.Track(target);

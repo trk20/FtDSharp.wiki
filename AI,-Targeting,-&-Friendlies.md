@@ -7,7 +7,7 @@ The Friendly and Warnings classes provide additional situational awareness of bo
 ## Mainframes
 
 ```csharp
-// Highest priority mainframe (usually what you want)
+// Highest priority mainframe
 var mainframe = AI.HighestPriorityMainframe;
 
 // All mainframes, sorted by priority (lower number = higher priority)
@@ -29,7 +29,7 @@ IReadOnlyList<ITarget> targets = mainframe.Targets;
 
 ### Aimpoints
 
-Mainframes calculate aimpoints that account for detection error — this is where weapons should actually aim, not `target.Position` directly:
+Mainframes calculate aimpoints that account for detection error - this is where weapons should actually aim, not `target.Position` directly:
 
 ```csharp
 if (target != null)
@@ -213,13 +213,9 @@ foreach (var incoming in Warnings.IncomingMissiles)
 ## Example: Multi-Mainframe Comparison
 
 ```csharp
-using FtDSharp;
-using UnityEngine;
-using static FtDSharp.Logging;
-using static FtDSharp.Drawing;
-
-public class MultiAI : IFtDSharp
+public class MultiAI
 {
+    [OnPhysicsTick]
     public void Update()
     {
         ClearLogs();
@@ -232,7 +228,7 @@ public class MultiAI : IFtDSharp
             Vector3 aimpoint = mainframe.GetAimpoint(target);
             var color = mainframe == AI.HighestPriorityMainframe ? Color.green : Color.yellow;
 
-            Sphere(aimpoint, 5f, color);
+            Drawing.Sphere(aimpoint, 5f, color);
             Log($"MF priority {mainframe.Block.Priority}: target={target.Name}, "
               + $"error={target.PositionError:F1}m, firepower={target.TotalFirePower:F0}");
         }

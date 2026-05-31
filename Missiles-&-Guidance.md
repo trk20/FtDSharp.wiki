@@ -2,7 +2,6 @@
 
 FtDSharp gives you direct control over missiles, allowing you to aim, detonate, control visual effects, and query parts. Active missiles are accessed via the `Guidance` static class.
 
-
 ## Accessing Missiles
 
 ```csharp
@@ -18,11 +17,11 @@ Note: only missiles from launchers with Lua/script transceivers appear in `Guida
 ## Basic Guidance
 
 ```csharp
+[OnPhysicsTick]
 public void Update()
 {
-    var target = AI.HighestPriorityMainframe?.PrimaryTarget;
+    var target = AI.HighestPriorityMainframe.PrimaryTarget;
 
-    // Fire all missile controllers
     foreach (var controller in Weapons.MissileControllers)
         controller.Fire();
 
@@ -181,15 +180,12 @@ foreach (var controller in Weapons.MissileControllers)
 ## Example: Predictive Guidance with Visual Feedback
 
 ```csharp
-using FtDSharp;
-using UnityEngine;
-using static FtDSharp.Drawing;
-
-public class GuidanceDemo : IFtDSharp
+public class GuidanceDemo
 {
+    [OnPhysicsTick]
     public void Update()
     {
-        var target = AI.HighestPriorityMainframe?.PrimaryTarget;
+        var target = AI.HighestPriorityMainframe.PrimaryTarget;
         foreach (var controller in Weapons.MissileControllers) controller.Fire();
 
         if (target == null) return;
@@ -202,11 +198,9 @@ public class GuidanceDemo : IFtDSharp
             Vector3 predicted = target.Position + target.Velocity * tti;
             missile.AimAt(predicted);
 
-            // Visualize guidance
-            Arrow(missile.Position, predicted, Color.green);
-            Cross(predicted, Color.red, scale: 3f);
+            Drawing.Arrow(missile.Position, predicted, Color.green);
+            Drawing.Cross(predicted, Color.red, scale: 3f);
 
-            // Color trail based on distance
             float dist = Vector3.Distance(missile.Position, target.Position);
             missile.Trail.Color = Color.Lerp(Color.red, Color.green, Mathf.Clamp01(dist / 500f));
         }

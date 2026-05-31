@@ -83,7 +83,7 @@ weapon.Track(target, options);
 
 `ArcPreference` values: `PreferLow`, `PreferHigh`, `OnlyLow`, `OnlyHigh`.
 
-Built-in presets: `TrackOptions.Default` (gravity + low arc), `TrackOptions.InstantHit`  (no gravity/arc, for lasers or particle cannons).
+Built-in presets: `TrackOptions.Default` (gravity + low arc), `TrackOptions.InstantHit` (no gravity/arc, for lasers or particle cannons).
 
 ### Firing
 
@@ -299,30 +299,23 @@ foreach (var aps in Weapons.APS)
 ## Example: Basic Weapon Control
 
 ```csharp
-using System.Linq;
-using FtDSharp;
-using UnityEngine;
-using static FtDSharp.Logging;
-using static FtDSharp.Drawing;
-
-public class WeaponControl : IFtDSharp
+public class WeaponControl
 {
+    [OnPhysicsTick]
     public void Update()
     {
-        var target = AI.HighestPriorityMainframe?.PrimaryTarget;
+        var target = AI.HighestPriorityMainframe.PrimaryTarget;
         if (target == null) return;
 
-        // Aim and fire root turrets
         foreach (var turret in Weapons.Turrets.Where(t => t.Parent == null))
         {
             turret.Track(target);
             var color = turret.CanFire ? Color.green : (turret.CanAim ? Color.yellow : Color.red);
-            Point(turret.WorldPosition, color, size: 3f);
+            Drawing.Point(turret.WorldPosition, color, size: 3f);
 
             if (turret.CanFire) turret.Fire();
         }
 
-        // Aim and fire standalone weapons
         foreach (var weapon in Weapons.All.Where(w => w.Parent == null))
         {
             if (weapon.Track(target).CanFire)

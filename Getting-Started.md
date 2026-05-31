@@ -1,59 +1,88 @@
-# WIP
+# Getting Started
 
 ## Installation
 
 1. Download `FtDSharp.zip` from the [latest release](https://github.com/trk20/FtDSharp/releases/latest)
 2. Extract the zip into your `From The Depths/Mods/` folder (so that `plugin.json` is at `Mods/FtDSharp/plugin.json`)
-3. Launch the game - the mod loads automatically
+3. Launch the game — the mod loads automatically
 
 ## Your First Script
 
 Place a **Programmable Block** on your construct. The default template compiles and runs immediately:
 
 ```csharp
-using FtDSharp;
-using static FtDSharp.Logging;
-using static FtDSharp.Game;
-//            \/ your script class
-public class MyScript : IFtDSharp // < implements the FtDSharp interface
+public class MyScript
 {
-    public MyScript() // constructor runs once when the script is loaded/compiled
+    // Note: you can also have a constructor if you need to initialize readonly fields - constructors run before [OnStart]
+    [OnStart]
+    public void Initialize() // runs once when the script starts
     {
-        Log("Script initialized.");
-        Log($"I am {MainConstruct.Name} at {MainConstruct.Position}");
+        Log("FtDSharp script template running.");
+        Log($"I am {Game.MainConstruct.Name} at {Game.MainConstruct.Position}");
     }
 
-    public void Update() // called every game tick (~40 Hz at 1x speed)
+    [OnPhysicsTick]
+    public void Update()
     {
         // Your logic here
     }
 }
 ```
 
-You can either write your script directly in the in-game editor (not recommended aside from quick tests) or write it in an external IDE with full IntelliSense support (recommended). See the [Editor Setup](#editor-setup-vscode) section below for instructions.
+You can write scripts in the in-game editor for quick tests, or use an external IDE with full IntelliSense (recommended). See [Editor Setup](#editor-setup-vscode) below.
+
 ### Script Requirements
 
-- Your script must have a class implementing `IFtDSharp`
-- `IFtDSharp` requires one method: `void Update(float deltaTime)`
-- Your script must not use any restricted namespaces (see [Blocked Namespaces](#blocked-namespaces) below)
+- Your script must include a **public class** with at least one entry-point method marked with `[OnPhysicsTick]`, `[OnStart]`, or `[OnStop]`
+- Entry-point methods must be **public instance methods** returning `void` with **no parameters**
+- Restricted APIs (reflection, file I/O, network, etc.) are blocked — see [Blocked APIs](#blocked-apis) below
 
-### Blocked Namespaces
+### Entry Points
 
-For security, the following are blocked:
+| Attribute         | When it runs                                                     |
+| ----------------- | ---------------------------------------------------------------- |
+| `[OnStart]`       | Once when the script first activates (after compile/instantiate) |
+| `[OnPhysicsTick]` | Every physics tick (~40 Hz at 1x speed)                          |
+| `[OnStop]`        | When the script is deactivated or the block is destroyed         |
 
-- `System.IO`: file system access
-- `System.Reflection`: reflection
-- `System.Net`, `System.Net.*`: network access
+Multiple entry points on the same class are allowed. A class can omit `[OnPhysicsTick]` if it only needs `[OnStart]`, but at least one attributed method is required.
+
+### Implicit Global Usings
+
+The compiler injects these automatically — no `using` lines required in-game:
+
+```csharp
+global using System;
+global using System.Collections.Generic;
+global using System.Linq;
+global using UnityEngine;
+global using FtDSharp;
+global using static FtDSharp.Logging;
+```
+
+That means `Log()`, `LogWarning()`, and `LogError()` work out of the box. Other APIs use their class prefix (`Game.MainConstruct`, `Weapons.All`, etc.) unless you add optional `using static` imports in your IDE project.
+
+### Blocked APIs
+
+For security, the following are blocked at compile time:
+
+- `System.IO` — file system access
+- `System.Reflection` — reflection
+- `System.Net` — network access
+- `dynamic` — dynamic dispatch
+- Meta-compilation (`Microsoft.CodeAnalysis`, expression compile, etc.)
 
 ## Script Lifecycle
 
 1. You paste/type code into the Programmable Block and press "Save and Execute"
-2. FtDSharp compiles it via Roslyn, and if successful:
-   - Creates an instance of your class
-   - The constructor runs once
-   - `Update()` runs every tick
-3. If the source code changes, the script is recompiled when you next save/execute, and the constructor runs again
-4. Compile errors show in the block's log with line numbers
+2. FtDSharp compiles it via Roslyn; on success:
+   - Finds your public class with attributed entry points
+   - Creates an instance
+   - Calls `[OnStart]` methods (if any)
+   - Calls `[OnPhysicsTick]` every tick
+3. When source code changes, the script recompiles on next save/execute; `[OnStart]` runs again
+4. On deactivation, `[OnStop]` runs (if defined), then the instance is disposed
+5. Compile errors appear in the block log with line numbers
 
 ## Editor Setup (VSCode)
 
@@ -61,39 +90,36 @@ For IntelliSense, autocompletion, and compile-time error checking:
 
 1. Install [Visual Studio Code](https://code.visualstudio.com/) and the [C# Dev Kit](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csdevkit) extension
 2. Install the [.NET SDK 8.0+](https://dotnet.microsoft.com/download)
-3. (Optional) Install some recommended VSCode extensions:
-   - Prettier (code formatting)
-   - Code Spell Checker (catch typos)
-   - GitHub Copilot (for code suggestions/autocompletion - recently replaced IntelliCode extension)
-4. (Optional) Install [Git](https://git-scm.com/install/) for version control of your scripts (this is more useful than you might think)
-5. Open the `ScriptProject/` folder (inside the FtDSharp mod folder) in VSCode
-6. Done - you should have full IntelliSense for the FtDSharp API and Unity types
+3. (Optional) Recommended extensions: Prettier, Code Spell Checker
+4. Open the `ScriptProject/` folder inside the FtDSharp mod directory in VSCode
+5. Write your script in the IDE, then copy into the in-game Programmable Block
 
-The template project references `FtdSharp.dll` and `UnityEngine.CoreModule.dll`. Write your script in your IDE then copy the contents into the in-game Programmable Block.
+The template project references `FtDSharp.API.dll` and `UnityEngine.CoreModule.dll` for IntelliSense. It does not include the implicit global usings from the in-game compiler aside from `using static FtDSharp.Logging;`, so you can add `using static FtDSharp.Game;`, `using static FtDSharp.AI;`, etc. in scripts if you want the same shorthand.
+
+Most other editors should have similar support for .NET and C# development.
 
 ## Static Classes
 
-FtDSharp exposes game data through static classes. Use `using static` for convenient access:
+FtDSharp exposes game data through static classes:
+
+| Static Class | Purpose                                                                  |
+| ------------ | ------------------------------------------------------------------------ |
+| `Game`       | `MainConstruct`, `GameTime`, `RealTime`, delta times, `TicksSinceStart`  |
+| `AI`         | `Mainframes`, `HighestPriorityMainframe`                                 |
+| `Weapons`    | `All`, `Turrets`, typed accessors, `CreateController`                    |
+| `Guidance`   | `Missiles` — active script-controllable missiles in flight               |
+| `Friendly`   | `All`, `AllExcludingSelf`, `Fleets`, `MyFleet`                           |
+| `Warnings`   | `IncomingProjectiles`, `IncomingMissiles`, `IncomingShells`              |
+| `Drawing`    | `Arrow`, `Line`, `Point`, `Cross`, `Sphere`, `Circle`, `Gimbal`, `Clear` |
+| `Blocks`     | Auto-generated typed accessors for 200+ block types                      |
+| `Logging`    | `Log`, `LogWarning`, `LogError`, `ClearLogs` (included by default)       |
+
+Optional `using static` imports for shorter syntax in IDE scripts:
 
 ```csharp
-using static FtDSharp.Logging;  // Log(), LogWarning(), LogError(), ClearLogs()
-using static FtDSharp.Game;     // MainConstruct, time related properties
-using static FtDSharp.AI;       // Mainframes, HighestPriorityMainframe
-using static FtDSharp.Drawing;  // Arrow(), Line(), Sphere(), Cross(), etc.
+using static FtDSharp.Game;     // MainConstruct, GameTime, ...
+using static FtDSharp.Drawing;  // Arrow(), Line(), ...
 ```
-
-| Static Class | Purpose                                                                                                                  |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `Game`       | `MainConstruct`, `TicksSinceStart`, `GameDeltaTime`, `RealDeltaTime`, `GameTime`, `RealTime`                             |
-| `AI`         | `Mainframes`, `HighestPriorityMainframe`                                                                                 |
-| `Weapons`    | `All`, `Turrets`, `APS`, `CRAM`, `Lasers`, `Plasma`, `ParticleCannons`, `Flamers`, `SimpleWeapons`, `MissileControllers` |
-| `Guidance`   | `Missiles` — active script-controllable missiles in flight                                                               |
-| `Friendly`   | `All`, `AllExcludingSelf`, `Fleets`, `MyFleet`                                                                           |
-| `Warnings`   | `IncomingProjectiles`, `IncomingMissiles`, `IncomingShells`                                                              |
-| `Drawing`    | 3D shapes: `Arrow`, `Line`, `Point`, `Cross`, `Sphere`, `Circle`, `Gimbal`, `Clear`                                      |
-| `Blocks`     | Auto-generated typed accessors for 200+ block types                                                                      |
-| `Logging`    | `Log`, `LogWarning`, `LogError`, `ClearLogs`                                                                             |
-
 
 ## Type Hierarchy (Condensed)
 
@@ -115,7 +141,7 @@ IBlock (UniqueId, Position, CustomName, Parent, IsOnRoot, Health, SubobjectDepth
 ## Next Steps
 
 - [Weapons & Turrets](Weapons-&-Turrets): weapon control, tracking, typed weapon interfaces
-- [Missiles & Guidance](Missiles): missile guidance, parts, visual effects
+- [Missiles & Guidance](Missiles-&-Guidance): missile guidance, parts, visual effects
 - [AI & Targeting](AI,-Targeting,-&-Friendlies): mainframes, targets, aimpoints
 - [Drawing](Drawing): 3D debug visualization
 - [Helpers](Helpers): PIDs, WeaponController

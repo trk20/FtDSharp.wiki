@@ -5,13 +5,14 @@ The `Drawing` static class provides 3D shape rendering for debugging, visualizat
 ```csharp
 using static FtDSharp.Drawing;
 ```
+
 ## Duration & Timing
 
 - `duration = 1` (default) — shape lasts 1 game frame, then disappears
 - `duration = 40` — shape persists for 40 frames (~1 second at 1x speed)
 - `fade = true` — shape fades out over its duration
 
-For continuous visualization, draw shapes every frame in `Update()` with `duration: 1`.
+For continuous visualization, draw shapes every frame in your `[OnPhysicsTick]` method with `duration: 1`.
 
 ## Shapes
 
@@ -128,7 +129,7 @@ Clear();
 ### Target Indicator
 
 ```csharp
-var target = AI.HighestPriorityMainframe?.PrimaryTarget;
+var target = AI.HighestPriorityMainframe.PrimaryTarget;
 if (target != null)
 {
     Sphere(target.Position, 5f, Color.red);
@@ -166,12 +167,9 @@ foreach (var warning in Warnings.IncomingProjectiles)
 ## Example: Full Debug Display
 
 ```csharp
-using FtDSharp;
-using UnityEngine;
-using static FtDSharp.Drawing;
-
-public class DebugHUD : IFtDSharp
+public class DebugHUD
 {
+    [OnPhysicsTick]
     public void Update()
     {
         var pos = Game.MainConstruct.Position;
