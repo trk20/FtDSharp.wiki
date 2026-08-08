@@ -190,12 +190,14 @@ public class CustomGroups
 
 `WeaponController` implements `IWeaponController : IWeaponControl`, so it has all the same methods as a single weapon:
 
-| Method                        | Description                                          |
-| ----------------------------- | ---------------------------------------------------- |
-| `AimAt(Vector3 position)`     | Aim all controlled weapons at a position             |
-| `Track(ITargetable target)`   | Track a target with lead calculation (all overloads) |
-| `Fire()`                      | Fire all ready weapons                               |
-| `TryFireAt(Vector3 position)` | Aim and fire if on target                            |
+| Method                            | Description                                          |
+| --------------------------------- | ---------------------------------------------------- |
+| `AimAt(Vector3 position)`         | Aim all controlled weapons at a position             |
+| `Track(ITargetable target)`       | Track a target with lead calculation (all overloads) |
+| `Fire()`                          | Fire all ready weapons (`FireOptions.Default`)       |
+| `Fire(FireOptions options)`       | Fire with failsafe / AI firing options               |
+| `TryFireAt(Vector3 position)`     | Aim and fire if on target                            |
+| `TryFireAt(Vector3, FireOptions)` | Aim and fire with options                            |
 
 Additional members:
 

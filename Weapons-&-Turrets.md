@@ -4,6 +4,8 @@ FtDSharp provides typed access to weapon systems. All weapons implement `IWeapon
 
 ## Accessing Weapons
 
+Only weapons with an alive controlling local weapon controller (LWC) appear in these lists.
+
 ```csharp
 // All weapons (excluding turrets)
 foreach (var weapon in Weapons.All) { ... }
@@ -87,10 +89,24 @@ Built-in presets: `TrackOptions.Default` (gravity + low arc), `TrackOptions.Inst
 
 ### Firing
 
+Parameterless `Fire` / `TryFireAt` use `FireOptions.Default`.
+A controlling LWC is always required. Script aim and fire take control from that LWC.
+
 ```csharp
-weapon.Fire();                    // Fire if ready
+weapon.Fire();                    // Fire if ready (default options)
 weapon.TryFireAt(worldPosition);  // Aim + fire if on target
+
+// Per-call options
+weapon.Fire(new FireOptions { RespectAiFiring = false }); // e.g. CIWS while AI weapons are Off
+weapon.Fire(FireOptions.Unrestricted); // skip failsafe and AI firing checks
 ```
+
+| Option            | Default | Effect                                                                       |
+| ----------------- | ------- | ---------------------------------------------------------------------------- |
+| `RespectFailsafe` | `true`  | Use the LWC failsafe when one is connected. Allow fire if none is connected. |
+| `RespectAiFiring` | `true`  | Skip fire when the LWC mainframe has AI weapon firing Off.                   |
+
+`FireOptions.Unrestricted` sets both to `false`. It does not remove the LWC requirement.
 
 ## Turrets
 
@@ -154,7 +170,7 @@ All weapons share these properties:
 | `OnTarget`         | `bool`       | On target (from last Track/AimAt this frame)                                                      |
 | `CanAim`           | `bool`       | Can physically aim at target                                                                      |
 | `IsBlocked`        | `bool`       | Shot would be blocked                                                                             |
-| `CanFire`          | `bool`       | `OnTarget && IsReady`                                                                             |
+| `CanFire`          | `bool`       | `OnTarget && IsReady` under default fire options (needs LWC, respects AI firing Off)              |
 | `FlightTime`       | `float`      | Calculated flight time (from last Track)                                                          |
 | `AimPoint`         | `Vector3`    | Calculated lead point (from last Track)                                                           |
 | `BlockedByTerrain` | `bool`       | Terrain blocks the shot                                                                           |
